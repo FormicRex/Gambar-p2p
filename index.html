@@ -82,6 +82,7 @@
   #waitBox{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
   #waitBox .muted{color:#ddd}
   #waitBox .btn{width:auto}
+  #readyBadge{display:none}
   #drawNote{margin:0 58px 0 0;text-align:center;font-size:14px}
   #drawNote:empty{display:none}
   body:has(#draw.active) #chatBtn{width:48px;height:48px;right:8px;bottom:max(10px,env(safe-area-inset-bottom))}
@@ -146,6 +147,13 @@
   #quickPanel .mhead{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:2px 0 6px}
   #quickPanel .frRow{padding:6px 0}
   #quickPanel a{color:var(--accent);font-size:14px;text-decoration:underline;display:inline-block;margin-top:6px}
+  #langRow{direction:ltr;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 8px 10px}
+  #menuPanel #langRow button{width:auto;text-align:center;padding:9px 6px;font-size:15px;border:1px solid var(--line);background:#fff;border-radius:10px}
+  #menuPanel #langRow button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  /* Arab (RTL): layar menggambar tetap kiri-ke-kanan supaya tata letak alat & kanvas tidak terbalik */
+  html[dir=rtl] #draw{direction:ltr}
+  html[dir=rtl] .code,html[dir=rtl] .myId,html[dir=rtl] .stars,html[dir=rtl] .timer,html[dir=rtl] #roomCode,html[dir=rtl] #frAddId{direction:ltr}
+  html[dir=rtl] #menuPanel button{text-align:right}
   #menuBtn.dot::after{content:"";position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#e74c3c;border:2px solid #fff}
   #menuPanel .sep{height:1px;background:var(--line);margin:6px 4px}
   #friends{max-width:520px}
@@ -192,17 +200,31 @@
     #drawTop .acts{flex:1;gap:6px}
     .rb{width:36px;height:36px;font-size:20px}
     .rb.wide{width:54px}
-    #stage{margin:4px}
-    #drawSide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:2px 14px;padding:4px 10px max(6px,env(safe-area-inset-bottom))}
-    .toolbar{grid-column:1 / -1;margin:0}
-    .toolbar .tb{padding:2px 0;flex-direction:row;justify-content:center;gap:6px;font-size:12px}
-    .toolbar .tb i{font-size:19px;height:24px}
+    /* kanvas selebar mungkin: alat pindah ke kolom kiri (2 kolom ikon), kanvas memakai hampir seluruh tinggi layar */
+    #draw.active{display:grid;grid-template-columns:120px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+    #drawTop{grid-column:1 / -1;grid-row:1}
+    #drawSide{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:6px 6px max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+    #stage{grid-column:2;grid-row:2;min-width:0;min-height:0;margin:4px 54px 4px 4px}   /* 54px di kanan disisakan untuk tombol kirim & chat */
+    .toolbar{display:grid;grid-template-columns:repeat(2,52px);gap:3px;margin:0}
+    .toolbar .tb{padding:4px 0;flex-direction:column;justify-content:center;gap:2px;font-size:10px}
+    .toolbar .tb i{font-size:20px;height:24px}
+    .sizeRow{flex-wrap:wrap;gap:2px 6px;padding:0 2px;font-size:11px;width:100%}
+    .sizeRow input{order:3;flex:1 0 100%}
+    .sizeRow b{margin-left:auto}
+    /* panel warna muncul di sebelah kanan kolom alat */
+    .pop{left:100%;right:auto;top:6px;bottom:auto;margin:0 0 0 6px;width:250px;max-width:none}
     #curSw{width:21px;height:21px}
-    .sizeRow{grid-column:1}
-    #drawActions{grid-column:2;margin-right:56px;min-height:40px}
-    #drawActions .btn{min-height:40px;padding:6px 10px}
-    #drawNote{grid-column:1 / -1;margin:0}
-    #waitBox .muted{font-size:12px}
+    /* tombol kirim & chat: bulat, kolom kanan tepat di bawah tombol zoom (+), supaya kanvas lebih besar */
+    #drawActions{position:fixed;top:52px;right:10px;width:40px;margin:0;min-height:0;z-index:30}
+    #drawActions .btn{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+    #drawActions .lb,#waitTxt{display:none}
+    #submitBtn{background:#2ecc71}
+    #submitBtn .ic{font-size:0}
+    #submitBtn .ic::before{content:"✓";font-size:24px;font-weight:800;color:#fff}
+    #waitBox{display:block}
+    #readyBadge{display:block;position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;white-space:nowrap}
+    body:has(#draw.active) #chatBtn{top:108px;right:10px;bottom:auto;width:40px;height:40px;font-size:18px}
+    #drawNote{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.75);color:#fff;font-size:13px;white-space:nowrap;z-index:30}
 
     /* menilai: gambar di kiri, bintang di kanan */
     #rate.active{display:grid;
@@ -264,6 +286,9 @@
   <div class="sep"></div>
   <div class="mhead">Akun</div>
   <button id="menuFriends" role="menuitem">🤝 Teman &amp; Profil <span id="reqBadge"></span></button>
+  <div class="sep"></div>
+  <div class="mhead">🌐 Bahasa · Language · 言語 · اللغة</div>
+  <div id="langRow" role="group" aria-label="Bahasa / Language"></div>
 </div>
 
 <div id="join" class="screen">
@@ -380,10 +405,10 @@
       <button class="tb" id="panBtn"><i>✋</i>Geser</button>
     </div>
     <div id="drawActions">
-      <button class="btn" id="submitBtn">✅ Selesai — Kirim Gambar</button>
+      <button class="btn" id="submitBtn" aria-label="Selesai — Kirim Gambar" title="Selesai — Kirim Gambar"><span class="ic">✅</span><span class="lb"> Selesai — Kirim Gambar</span></button>
       <div id="waitBox" style="display:none">
-        <div><b>Terkirim ✅</b><div class="muted">Menunggu… (<span id="readyCount">0/0</span> selesai)</div></div>
-        <button class="btn alt" id="editBtn">✏️ Edit lagi</button>
+        <div id="waitTxt"><b>Terkirim ✅</b><div class="muted">Menunggu… (<span id="readyCount">0/0</span> selesai)</div></div>
+        <button class="btn alt" id="editBtn" aria-label="Edit lagi" title="Edit lagi"><span class="ic">✏️</span><span class="lb"> Edit lagi</span><span id="readyBadge"></span></button>
       </div>
     </div>
     <p id="drawNote"></p>
@@ -448,6 +473,243 @@
 
 <script>
 const $ = id => document.getElementById(id);
+// ====================== BAHASA / LANGUAGE ======================
+// Teks sumber = bahasa Indonesia (dipakai sebagai kunci). {x} = nilai yang disisipkan.
+const LANGS = { id: 'Bahasa Indonesia', en: 'English', ja: '日本語', ar: 'العربية' };
+let LANG = 'id';
+try { const sv = localStorage.getItem('gbr-lang'); if (LANGS[sv]) LANG = sv; } catch (_) {}
+const DICT = {
+en: {
+'Gambar Bareng (P2P)': 'Draw Together (P2P)', '🎨 Gambar Bareng': '🎨 Draw Together', '🌐 Room publik': '🌐 Public rooms',
+'Menu': 'Menu', 'Teman online': 'Friends online', 'Kelola teman & profil →': 'Manage friends & profile →',
+'Mode game': 'Game modes', '🎮 Classic Mode': '🎮 Classic Mode', '🗳️ Mode Vote Tema': '🗳️ Theme Vote Mode', '✍️ Mode Tema dari Player': '✍️ Player Theme Mode', '👥 Mode Duo Drawing': '👥 Duo Drawing Mode',
+'Akun': 'Account', '🤝 Teman & Profil': '🤝 Friends & Profile', '← Beranda': '← Home',
+'Classic Mode': 'Classic Mode', 'Mode Vote Tema': 'Theme Vote Mode', 'Mode Tema dari Player': 'Player Theme Mode', 'Mode Duo Drawing': 'Duo Drawing Mode',
+'Gambar tema acak dalam 5 menit, lalu nilai gambar teman-temanmu.': 'Draw a random theme in 5 minutes, then rate your friends\' drawings.',
+'Tema dipilih acak oleh sistem, lalu semua menggambar 5 menit.': 'The system picks a random theme, then everyone draws for 5 minutes.',
+'Sebelum mulai, 4 tema acak dimunculkan dan semua pemain memilih. Tema dengan suara terbanyak dipakai.': 'Before starting, 4 random themes appear and everyone votes. The theme with the most votes is used.',
+'Sebelum mulai, sistem memilih 1 pemain acak yang mengetik tema untuk semua.': 'Before starting, the system picks 1 random player to type the theme for everyone.',
+'Pemain dipasangkan acak berdua. Tiap pasangan menggambar di 1 kanvas yang sama secara bersamaan. Minimal 4 pemain dan jumlahnya harus genap.': 'Players are randomly paired up. Each pair draws on the same canvas at the same time. At least 4 players, and the number must be even.',
+'Nama kamu': 'Your name', 'Kode room': 'Room code', '(kosongkan untuk membuat room baru)': '(leave empty to create a new room)', 'masukkan kode': 'enter code',
+'Jadikan room publik': 'Make room public', 'Tampil di beranda semua pemain, siapa saja bisa join tanpa kode.': 'Shown on every player\'s home screen; anyone can join without a code.',
+'Masuk': 'Enter', 'Teman & Profil': 'Friends & Profile', 'Profil saya': 'My profile',
+'ID kamu — kasih ke teman supaya bisa menambahkanmu:': 'Your ID — give it to a friend so they can add you:', '📋 Salin ID': '📋 Copy ID',
+'Permintaan pertemanan': 'Friend requests', 'Tambah teman': 'Add a friend', 'ID teman (6 karakter)': 'Friend\'s ID (6 characters)', 'Kirim': 'Send',
+'Temanmu harus sedang membuka game ini supaya permintaan sampai.': 'Your friend must have this game open for the request to arrive.',
+'Teman (': 'Friends (', '🔄 Cek status': '🔄 Check status', 'Cadangan akun': 'Account backup',
+'Simpan kode ini kalau ganti HP atau membersihkan data browser. Jangan pakai ID yang sama di dua perangkat sekaligus.': 'Save this code in case you change phones or clear your browser data. Don\'t use the same ID on two devices at once.',
+'Buat kode cadangan': 'Create backup code', '📋 Salin kode': '📋 Copy code', 'Tempel kode cadangan di sini untuk memulihkan': 'Paste your backup code here to restore',
+'Pulihkan dari kode': 'Restore from code', 'Kode room — bagikan ke teman': 'Room code — share with friends', 'Pemain (': 'Players (',
+'Room publik': 'Public room', 'Tampil di beranda semua pemain, siapa saja bisa join tanpa kode (selama masih di lobi).': 'Shown on every player\'s home screen; anyone can join without a code (while still in the lobby).',
+'Mulai Game': 'Start Game', 'TEMA': 'THEME', 'Bersihkan': 'Clear', 'Perkecil': 'Zoom out', 'Perbesar': 'Zoom in',
+'Gelap ◀ ▶ Terang': 'Dark ◀ ▶ Light', 'Tebal': 'Size', 'Kuas': 'Brush', 'Hapus': 'Erase', 'Ember cat': 'Fill', 'Pipet': 'Pick', 'Warna': 'Color', 'Roda warna': 'Wheel', 'Geser': 'Pan',
+'Selesai — Kirim Gambar': 'Done — Submit Drawing', 'Terkirim ✅': 'Submitted ✅', 'Menunggu… (': 'Waiting… (', 'selesai)': 'done)', 'Edit lagi': 'Edit again',
+'🏆 Hasil Akhir': '🏆 Final Results', 'Main Lagi': 'Play Again', 'VOTE TEMA': 'THEME VOTE', 'Pilih tema yang mau digambar': 'Choose the theme to draw',
+'TEMA DARI PEMAIN': 'THEME FROM PLAYER', 'Ketik tema (maks 30 huruf)': 'Type a theme (max 30 letters)', 'Gunakan tema ini': 'Use this theme',
+'Chat': 'Chat', '💬 Chat room': '💬 Room chat', 'Tutup': 'Close', 'Tulis pesan…': 'Write a message…',
+'🌐 Bahasa · Language · 言語 · اللغة': '🌐 Bahasa · Language · 言語 · اللغة',
+// dinamis
+'Minimal 2 pemain': 'At least 2 players', 'Mode Duo butuh minimal 4 pemain dan jumlahnya genap (sekarang {n}).': 'Duo Mode needs at least 4 players and an even number (currently {n}).',
+'Game sedang berjalan, tunggu ronde berikutnya': 'A game is in progress, wait for the next round', 'Room penuh': 'Room is full', 'Host menutup room': 'The host closed the room', 'Koneksi ke host terputus': 'Connection to the host was lost',
+'Tidak bisa menghubungi layanan PeerJS. Pastikan internet aktif dan buka lewat browser biasa (Chrome), bukan pratinjau file.': 'Can\'t reach the PeerJS service. Make sure you\'re online and open this in a regular browser (Chrome), not a file preview.',
+'Gagal membuat room ({e}). Coba lagi.': 'Failed to create room ({e}). Try again.', 'Tidak bisa tersambung ke room. Cek kode atau jaringan.': 'Can\'t connect to the room. Check the code or your network.',
+'Room tidak ditemukan': 'Room not found', 'Gagal tersambung ({e})': 'Connection failed ({e})', 'Nama wajib diisi': 'Please enter your name', 'Pustaka PeerJS gagal dimuat. Cek internet.': 'PeerJS library failed to load. Check your internet.',
+'Menghubungkan…': 'Connecting…', 'Kembali ke beranda? Room akan ditutup dan semua pemain dikeluarkan.': 'Go back home? The room will close and all players will be removed.', 'Keluar dari room dan kembali ke beranda?': 'Leave the room and go back home?',
+'Ketuk salah satu tema untuk memilih. ': 'Tap a theme to vote. ', 'Pilihanmu tersimpan, boleh diganti. ': 'Your choice is saved; you can change it. ', '({voted}/{total} sudah memilih)': '({voted}/{total} have voted)',
+'Kamu yang menentukan tema!': 'You choose the theme!', '{name} sedang mengetik tema…': '{name} is typing a theme…', 'Seorang pemain': 'A player',
+'Tema langsung dipakai untuk semua pemain. Kalau waktu habis, tema acak dipakai.': 'The theme is used for everyone right away. If time runs out, a random theme is used.', 'Tema akan muncul begitu selesai. Kalau waktu habis, tema acak dipakai.': 'The theme will appear once it\'s done. If time runs out, a random theme is used.',
+'⏳ Bersiap! Sebentar lagi gambar tampil satu per satu — ketuk bintang untuk menilai (5 detik per gambar).': '⏳ Get ready! Drawings will appear one by one — tap a star to rate (5 seconds per drawing).',
+'Mode: {m}': 'Mode: {m}', ' · 🌐 Publik': ' · 🌐 Public', ' (kamu)': ' (you)',
+'Siap! {n} pemain jadi {p} pasangan (diacak saat game dimulai). Jangan tutup tab ini.': 'Ready! {n} players make {p} pairs (shuffled when the game starts). Don\'t close this tab.',
+'Minimal 2 pemain. Jangan tutup tab ini selama game.': 'At least 2 players. Don\'t close this tab during the game.', 'Menunggu pemain lain… (Mode Duo butuh minimal 4 pemain & genap)': 'Waiting for other players… (Duo Mode needs at least 4 players, an even number)', 'Menunggu host memulai game…': 'Waiting for the host to start the game…',
+'TEMA DARI {name}': 'THEME FROM {name}', '👥 Bersama: {name}': '👥 With: {name}', ' (keluar)': ' (left)', ' · Undo hanya membatalkan coretanmu': ' · Undo only reverts your own strokes', 'Waktu habis! Mengumpulkan gambar…': 'Time\'s up! Collecting drawings…',
+'✓ Kamu memberi {n} bintang (bisa diubah selama 5 detik)': '✓ You gave {n} stars (you can change it for 5 seconds)', 'Gambar {i} / {total}': 'Drawing {i} / {total}',
+'Ini gambar kalian berdua — tidak bisa dinilai 😄': 'This is your drawing together — it can\'t be rated 😄', 'Ini gambarmu — kamu tidak bisa menilainya 😄': 'This is your drawing — you can\'t rate it 😄', 'Ketuk bintang untuk menilai!': 'Tap a star to rate!',
+'Tema: {t}': 'Theme: {t}', 'Tidak ada gambar yang terkumpul.': 'No drawings were collected.', 'Menunggu host untuk main lagi…': 'Waiting for the host to play again…',
+'🟢 Terhubung — temanmu bisa menemukanmu': '🟢 Connected — your friends can find you', '🟠 ID ini sedang dipakai di perangkat/tab lain': '🟠 This ID is in use on another device/tab', '🔴 Pustaka PeerJS gagal dimuat': '🔴 PeerJS library failed to load', '⏳ Menghubungkan…': '⏳ Connecting…',
+'Isi namamu dulu di Teman & Profil.': 'Enter your name in Friends & Profile first.', 'Menghubungkan ke room {name}…': 'Connecting to {name}\'s room…', 'ID harus 6 karakter (huruf/angka).': 'The ID must be 6 characters (letters/numbers).', 'Itu ID kamu sendiri 😄': 'That\'s your own ID 😄',
+'Kalian sudah berteman.': 'You\'re already friends.', 'Isi namamu dulu di bagian Profil.': 'Enter your name in the Profile section first.', 'Mengirim permintaan…': 'Sending request…', 'Belum terhubung ke layanan. Tunggu sebentar lalu coba lagi.': 'Not connected to the service yet. Wait a moment and try again.',
+'Temanmu sedang offline atau ID salah. Minta dia membuka game ini, lalu coba lagi.': 'Your friend is offline or the ID is wrong. Ask them to open this game, then try again.', 'Kalian sekarang berteman ✅': 'You\'re now friends ✅',
+'Permintaan terkirim. Menunggu {name} menyetujui.': 'Request sent. Waiting for {name} to accept.', 'temanmu': 'your friend', 'Menerima…': 'Accepting…', '{name} sedang offline. Coba terima lagi saat dia online.': '{name} is offline. Try accepting again when they\'re online.', 'Kamu berteman dengan {name} ✅': 'You are now friends with {name} ✅',
+'Hapus {name} dari daftar teman?': 'Remove {name} from your friends list?', 'Terima': 'Accept', 'Tolak': 'Decline', 'Belum ada teman. Tambahkan lewat ID-nya.': 'No friends yet. Add them with their ID.', 'Memeriksa…': 'Checking…',
+'Membuat room · {m} · {n}/{max}': 'Creating a room · {m} · {n}/{max}', 'Online': 'Online', 'Offline': 'Offline', 'Tekan "Cek status"': 'Press "Check status"', 'Gabung': 'Join', 'Hapus teman': 'Remove friend', 'Belum ada teman.': 'No friends yet.', 'Tidak ada teman yang online.': 'No friends are online.',
+'Room · {m} · {n}/{max}': 'Room · {m} · {n}/{max}', '{n} teman online': '{n} friends online', '✅ Tersalin': '✅ Copied', 'Salin manual: {id}': 'Copy manually: {id}', 'Kode tersalin ✅': 'Code copied ✅', 'Salin manual dari kotak di atas.': 'Copy manually from the box above.',
+'Profil dan teman di HP ini akan diganti dengan data cadangan (ID {id}). Lanjut?': 'The profile and friends on this phone will be replaced with the backup data (ID {id}). Continue?', 'Kode cadangan tidak valid.': 'Invalid backup code.',
+'{n} room': '{n} rooms', 'Pustaka PeerJS gagal dimuat.': 'PeerJS library failed to load.', 'Mencari room publik…': 'Looking for public rooms…',
+'Belum ada room publik. Buat sendiri: menu ☰ → pilih mode → centang "Jadikan room publik".': 'No public rooms yet. Create one: menu ☰ → pick a mode → tick "Make room public".', '{m} · {n}/{max} pemain': '{m} · {n}/{max} players', 'Join': 'Join',
+'Kucing': 'Cat', 'Rumah': 'House', 'Robot': 'Robot', 'Hantu': 'Ghost', 'Pasar': 'Market', 'Dinosaurus': 'Dinosaur', 'Pulau': 'Island', 'Ikan': 'Fish', 'Pizza': 'Pizza', 'Astronot': 'Astronaut', 'Naga': 'Dragon', 'Kota': 'City', 'Gajah': 'Elephant', 'Pohon': 'Tree', 'Monster': 'Monster', 'Bulan': 'Moon', 'Sepeda': 'Bicycle', 'Warung': 'Food stall', 'Pahlawan': 'Hero', 'Ayam': 'Chicken',
+'Es krim': 'Ice cream', 'Kereta api': 'Train', 'Alien': 'Alien', 'Kastil': 'Castle', 'Burung': 'Bird', 'Banjir': 'Flood', 'Tikus': 'Mouse', 'Penyihir': 'Wizard', 'Gunung': 'Mountain', 'Kapal': 'Ship', 'Sekolah': 'School', 'Malam': 'Night', 'Raksasa': 'Giant', 'Sawah': 'Rice field', 'Kopi': 'Coffee', 'Minuman': 'Drink', 'Laut': 'Sea', 'Skateboard': 'Skateboard', 'Hutan': 'Forest',
+'Kardus': 'Cardboard box', 'Dokter': 'Doctor', 'Permen': 'Candy', 'Keju': 'Cheese', 'Cokelat': 'Chocolate', 'Sungai': 'River'
+},
+ja: {
+'Gambar Bareng (P2P)': 'みんなでお絵かき (P2P)', '🎨 Gambar Bareng': '🎨 みんなでお絵かき', '🌐 Room publik': '🌐 公開ルーム',
+'Menu': 'メニュー', 'Teman online': 'オンラインの友達', 'Kelola teman & profil →': '友達とプロフィールを管理 →',
+'Mode game': 'ゲームモード', '🎮 Classic Mode': '🎮 クラシックモード', '🗳️ Mode Vote Tema': '🗳️ お題投票モード', '✍️ Mode Tema dari Player': '✍️ プレイヤーお題モード', '👥 Mode Duo Drawing': '👥 ペアお絵かきモード',
+'Akun': 'アカウント', '🤝 Teman & Profil': '🤝 友達とプロフィール', '← Beranda': '← ホーム',
+'Classic Mode': 'クラシックモード', 'Mode Vote Tema': 'お題投票モード', 'Mode Tema dari Player': 'プレイヤーお題モード', 'Mode Duo Drawing': 'ペアお絵かきモード',
+'Gambar tema acak dalam 5 menit, lalu nilai gambar teman-temanmu.': 'ランダムなお題を5分で描いて、友達の絵を採点しよう。',
+'Tema dipilih acak oleh sistem, lalu semua menggambar 5 menit.': 'システムがお題をランダムに選び、全員で5分間描きます。',
+'Sebelum mulai, 4 tema acak dimunculkan dan semua pemain memilih. Tema dengan suara terbanyak dipakai.': '開始前にランダムなお題が4つ表示され、全員で投票します。最も票が多いお題が使われます。',
+'Sebelum mulai, sistem memilih 1 pemain acak yang mengetik tema untuk semua.': '開始前に、ランダムに選ばれた1人のプレイヤーが全員のお題を入力します。',
+'Pemain dipasangkan acak berdua. Tiap pasangan menggambar di 1 kanvas yang sama secara bersamaan. Minimal 4 pemain dan jumlahnya harus genap.': 'プレイヤーはランダムに2人1組になり、各ペアが同じキャンバスに同時に描きます。4人以上で、人数は偶数が必要です。',
+'Nama kamu': 'あなたの名前', 'Kode room': 'ルームコード', '(kosongkan untuk membuat room baru)': '(空欄にすると新しいルームを作成)', 'masukkan kode': 'コードを入力',
+'Jadikan room publik': 'ルームを公開する', 'Tampil di beranda semua pemain, siapa saja bisa join tanpa kode.': '全プレイヤーのホームに表示され、コードなしで誰でも参加できます。',
+'Masuk': '入室', 'Teman & Profil': '友達とプロフィール', 'Profil saya': 'マイプロフィール',
+'ID kamu — kasih ke teman supaya bisa menambahkanmu:': 'あなたのID — 友達に伝えると追加してもらえます:', '📋 Salin ID': '📋 IDをコピー',
+'Permintaan pertemanan': '友達リクエスト', 'Tambah teman': '友達を追加', 'ID teman (6 karakter)': '友達のID(6文字)', 'Kirim': '送信',
+'Temanmu harus sedang membuka game ini supaya permintaan sampai.': 'リクエストが届くには、友達がこのゲームを開いている必要があります。',
+'Teman (': '友達 (', '🔄 Cek status': '🔄 状態を確認', 'Cadangan akun': 'アカウントのバックアップ',
+'Simpan kode ini kalau ganti HP atau membersihkan data browser. Jangan pakai ID yang sama di dua perangkat sekaligus.': '機種変更やブラウザのデータ消去に備えて、このコードを保存してください。同じIDを2台で同時に使わないでください。',
+'Buat kode cadangan': 'バックアップコードを作成', '📋 Salin kode': '📋 コードをコピー', 'Tempel kode cadangan di sini untuk memulihkan': '復元するにはバックアップコードをここに貼り付け',
+'Pulihkan dari kode': 'コードから復元', 'Kode room — bagikan ke teman': 'ルームコード — 友達に共有しよう', 'Pemain (': 'プレイヤー (',
+'Room publik': '公開ルーム', 'Tampil di beranda semua pemain, siapa saja bisa join tanpa kode (selama masih di lobi).': '全プレイヤーのホームに表示され、コードなしで誰でも参加できます(ロビーにいる間のみ)。',
+'Mulai Game': 'ゲーム開始', 'TEMA': 'お題', 'Bersihkan': 'クリア', 'Perkecil': '縮小', 'Perbesar': '拡大',
+'Gelap ◀ ▶ Terang': '暗 ◀ ▶ 明', 'Tebal': '太さ', 'Kuas': 'ブラシ', 'Hapus': '消しゴム', 'Ember cat': 'バケツ', 'Pipet': 'スポイト', 'Warna': '色', 'Roda warna': '色相環', 'Geser': '移動',
+'Selesai — Kirim Gambar': '完了 — 絵を送信', 'Terkirim ✅': '送信済み ✅', 'Menunggu… (': '待機中… (', 'selesai)': '完了)', 'Edit lagi': '再編集',
+'🏆 Hasil Akhir': '🏆 最終結果', 'Main Lagi': 'もう一度遊ぶ', 'VOTE TEMA': 'お題投票', 'Pilih tema yang mau digambar': '描きたいお題を選んでください',
+'TEMA DARI PEMAIN': 'プレイヤーのお題', 'Ketik tema (maks 30 huruf)': 'お題を入力(最大30文字)', 'Gunakan tema ini': 'このお題にする',
+'Chat': 'チャット', '💬 Chat room': '💬 ルームチャット', 'Tutup': '閉じる', 'Tulis pesan…': 'メッセージを入力…',
+'🌐 Bahasa · Language · 言語 · اللغة': '🌐 Bahasa · Language · 言語 · اللغة',
+'Minimal 2 pemain': '2人以上必要です', 'Mode Duo butuh minimal 4 pemain dan jumlahnya genap (sekarang {n}).': 'ペアモードは4人以上で偶数の人数が必要です(現在 {n} 人)。',
+'Game sedang berjalan, tunggu ronde berikutnya': 'ゲーム進行中です。次のラウンドまでお待ちください', 'Room penuh': 'ルームが満員です', 'Host menutup room': 'ホストがルームを閉じました', 'Koneksi ke host terputus': 'ホストとの接続が切れました',
+'Tidak bisa menghubungi layanan PeerJS. Pastikan internet aktif dan buka lewat browser biasa (Chrome), bukan pratinjau file.': 'PeerJSサービスに接続できません。インターネット接続を確認し、ファイルのプレビューではなく通常のブラウザ(Chrome)で開いてください。',
+'Gagal membuat room ({e}). Coba lagi.': 'ルームを作成できませんでした({e})。もう一度お試しください。', 'Tidak bisa tersambung ke room. Cek kode atau jaringan.': 'ルームに接続できません。コードまたはネットワークを確認してください。',
+'Room tidak ditemukan': 'ルームが見つかりません', 'Gagal tersambung ({e})': '接続に失敗しました({e})', 'Nama wajib diisi': '名前を入力してください', 'Pustaka PeerJS gagal dimuat. Cek internet.': 'PeerJSライブラリを読み込めませんでした。インターネット接続を確認してください。',
+'Menghubungkan…': '接続中…', 'Kembali ke beranda? Room akan ditutup dan semua pemain dikeluarkan.': 'ホームに戻りますか?ルームが閉じられ、全員が退出になります。', 'Keluar dari room dan kembali ke beranda?': 'ルームを退出してホームに戻りますか?',
+'Ketuk salah satu tema untuk memilih. ': 'お題をタップして投票してください。', 'Pilihanmu tersimpan, boleh diganti. ': '選択は保存されました。変更もできます。', '({voted}/{total} sudah memilih)': '({voted}/{total} 人が投票済み)',
+'Kamu yang menentukan tema!': 'あなたがお題を決めます!', '{name} sedang mengetik tema…': '{name} さんがお題を入力中…', 'Seorang pemain': 'あるプレイヤー',
+'Tema langsung dipakai untuk semua pemain. Kalau waktu habis, tema acak dipakai.': 'お題はすぐに全員に適用されます。時間切れの場合はランダムなお題になります。', 'Tema akan muncul begitu selesai. Kalau waktu habis, tema acak dipakai.': '入力が終わるとお題が表示されます。時間切れの場合はランダムなお題になります。',
+'⏳ Bersiap! Sebentar lagi gambar tampil satu per satu — ketuk bintang untuk menilai (5 detik per gambar).': '⏳ 準備しましょう!まもなく絵が1枚ずつ表示されます。星をタップして採点(1枚5秒)。',
+'Mode: {m}': 'モード: {m}', ' · 🌐 Publik': ' · 🌐 公開', ' (kamu)': '(あなた)',
+'Siap! {n} pemain jadi {p} pasangan (diacak saat game dimulai). Jangan tutup tab ini.': '準備OK!{n}人で{p}ペアになります(ゲーム開始時にシャッフル)。このタブを閉じないでください。',
+'Minimal 2 pemain. Jangan tutup tab ini selama game.': '2人以上必要です。ゲーム中はこのタブを閉じないでください。', 'Menunggu pemain lain… (Mode Duo butuh minimal 4 pemain & genap)': '他のプレイヤーを待っています…(ペアモードは4人以上で偶数)', 'Menunggu host memulai game…': 'ホストがゲームを開始するのを待っています…',
+'TEMA DARI {name}': '{name} さんのお題', '👥 Bersama: {name}': '👥 ペア: {name}', ' (keluar)': '(退出)', ' · Undo hanya membatalkan coretanmu': ' · 元に戻すのは自分の線だけです', 'Waktu habis! Mengumpulkan gambar…': '時間切れ!絵を集めています…',
+'✓ Kamu memberi {n} bintang (bisa diubah selama 5 detik)': '✓ 星{n}つを付けました(5秒間は変更できます)', 'Gambar {i} / {total}': '絵 {i} / {total}',
+'Ini gambar kalian berdua — tidak bisa dinilai 😄': 'これは2人の絵なので採点できません 😄', 'Ini gambarmu — kamu tidak bisa menilainya 😄': 'これはあなたの絵なので採点できません 😄', 'Ketuk bintang untuk menilai!': '星をタップして採点しよう!',
+'Tema: {t}': 'お題: {t}', 'Tidak ada gambar yang terkumpul.': '集まった絵はありません。', 'Menunggu host untuk main lagi…': 'ホストが再開するのを待っています…',
+'🟢 Terhubung — temanmu bisa menemukanmu': '🟢 接続済み — 友達があなたを見つけられます', '🟠 ID ini sedang dipakai di perangkat/tab lain': '🟠 このIDは別の端末/タブで使用中です', '🔴 Pustaka PeerJS gagal dimuat': '🔴 PeerJSライブラリを読み込めませんでした', '⏳ Menghubungkan…': '⏳ 接続中…',
+'Isi namamu dulu di Teman & Profil.': 'まず「友達とプロフィール」で名前を入力してください。', 'Menghubungkan ke room {name}…': '{name} さんのルームに接続中…', 'ID harus 6 karakter (huruf/angka).': 'IDは6文字(英数字)です。', 'Itu ID kamu sendiri 😄': 'それはあなた自身のIDです 😄',
+'Kalian sudah berteman.': 'すでに友達です。', 'Isi namamu dulu di bagian Profil.': 'まずプロフィールで名前を入力してください。', 'Mengirim permintaan…': 'リクエストを送信中…', 'Belum terhubung ke layanan. Tunggu sebentar lalu coba lagi.': 'まだサービスに接続されていません。しばらくしてからもう一度お試しください。',
+'Temanmu sedang offline atau ID salah. Minta dia membuka game ini, lalu coba lagi.': '友達がオフラインか、IDが間違っています。このゲームを開いてもらってから、もう一度お試しください。', 'Kalian sekarang berteman ✅': '友達になりました ✅',
+'Permintaan terkirim. Menunggu {name} menyetujui.': 'リクエストを送信しました。{name} さんの承認を待っています。', 'temanmu': '友達', 'Menerima…': '承認中…', '{name} sedang offline. Coba terima lagi saat dia online.': '{name} さんはオフラインです。オンラインのときにもう一度承認してください。', 'Kamu berteman dengan {name} ✅': '{name} さんと友達になりました ✅',
+'Hapus {name} dari daftar teman?': '{name} さんを友達リストから削除しますか?', 'Terima': '承認', 'Tolak': '拒否', 'Belum ada teman. Tambahkan lewat ID-nya.': 'まだ友達がいません。IDで追加しましょう。', 'Memeriksa…': '確認中…',
+'Membuat room · {m} · {n}/{max}': 'ルーム作成中 · {m} · {n}/{max}', 'Online': 'オンライン', 'Offline': 'オフライン', 'Tekan "Cek status"': '「状態を確認」を押してください', 'Gabung': '参加', 'Hapus teman': '友達を削除', 'Belum ada teman.': 'まだ友達がいません。', 'Tidak ada teman yang online.': 'オンラインの友達はいません。',
+'Room · {m} · {n}/{max}': 'ルーム · {m} · {n}/{max}', '{n} teman online': 'オンラインの友達 {n} 人', '✅ Tersalin': '✅ コピーしました', 'Salin manual: {id}': '手動でコピー: {id}', 'Kode tersalin ✅': 'コードをコピーしました ✅', 'Salin manual dari kotak di atas.': '上のボックスから手動でコピーしてください。',
+'Profil dan teman di HP ini akan diganti dengan data cadangan (ID {id}). Lanjut?': 'この端末のプロフィールと友達がバックアップデータ(ID {id})に置き換えられます。続行しますか?', 'Kode cadangan tidak valid.': 'バックアップコードが無効です。',
+'{n} room': '{n} ルーム', 'Pustaka PeerJS gagal dimuat.': 'PeerJSライブラリを読み込めませんでした。', 'Mencari room publik…': '公開ルームを検索中…',
+'Belum ada room publik. Buat sendiri: menu ☰ → pilih mode → centang "Jadikan room publik".': '公開ルームはまだありません。作成するには:メニュー ☰ → モードを選択 → 「ルームを公開する」にチェック。', '{m} · {n}/{max} pemain': '{m} · {n}/{max} 人', 'Join': '参加',
+'Kucing': '猫', 'Rumah': '家', 'Robot': 'ロボット', 'Hantu': '幽霊', 'Pasar': '市場', 'Dinosaurus': '恐竜', 'Pulau': '島', 'Ikan': '魚', 'Pizza': 'ピザ', 'Astronot': '宇宙飛行士', 'Naga': 'ドラゴン', 'Kota': '都市', 'Gajah': 'ゾウ', 'Pohon': '木', 'Monster': 'モンスター', 'Bulan': '月', 'Sepeda': '自転車', 'Warung': '屋台', 'Pahlawan': 'ヒーロー', 'Ayam': 'ニワトリ',
+'Es krim': 'アイスクリーム', 'Kereta api': '電車', 'Alien': '宇宙人', 'Kastil': 'お城', 'Burung': '鳥', 'Banjir': '洪水', 'Tikus': 'ネズミ', 'Penyihir': '魔法使い', 'Gunung': '山', 'Kapal': '船', 'Sekolah': '学校', 'Malam': '夜', 'Raksasa': '巨人', 'Sawah': '田んぼ', 'Kopi': 'コーヒー', 'Minuman': '飲み物', 'Laut': '海', 'Skateboard': 'スケートボード', 'Hutan': '森',
+'Kardus': '段ボール箱', 'Dokter': '医者', 'Permen': 'キャンディ', 'Keju': 'チーズ', 'Cokelat': 'チョコレート', 'Sungai': '川'
+},
+ar: {
+'Gambar Bareng (P2P)': 'نرسم معًا (P2P)', '🎨 Gambar Bareng': '🎨 نرسم معًا', '🌐 Room publik': '🌐 الغرف العامة',
+'Menu': 'القائمة', 'Teman online': 'الأصدقاء المتصلون', 'Kelola teman & profil →': '← إدارة الأصدقاء والملف الشخصي',
+'Mode game': 'أوضاع اللعب', '🎮 Classic Mode': '🎮 الوضع الكلاسيكي', '🗳️ Mode Vote Tema': '🗳️ وضع التصويت على الموضوع', '✍️ Mode Tema dari Player': '✍️ وضع موضوع من لاعب', '👥 Mode Duo Drawing': '👥 وضع الرسم الثنائي',
+'Akun': 'الحساب', '🤝 Teman & Profil': '🤝 الأصدقاء والملف الشخصي', '← Beranda': '→ الرئيسية',
+'Classic Mode': 'الوضع الكلاسيكي', 'Mode Vote Tema': 'وضع التصويت على الموضوع', 'Mode Tema dari Player': 'وضع موضوع من لاعب', 'Mode Duo Drawing': 'وضع الرسم الثنائي',
+'Gambar tema acak dalam 5 menit, lalu nilai gambar teman-temanmu.': 'ارسم موضوعًا عشوائيًا خلال 5 دقائق، ثم قيّم رسومات أصدقائك.',
+'Tema dipilih acak oleh sistem, lalu semua menggambar 5 menit.': 'يختار النظام موضوعًا عشوائيًا، ثم يرسم الجميع لمدة 5 دقائق.',
+'Sebelum mulai, 4 tema acak dimunculkan dan semua pemain memilih. Tema dengan suara terbanyak dipakai.': 'قبل البدء تظهر 4 مواضيع عشوائية ويصوّت الجميع. يُستخدم الموضوع الأكثر أصواتًا.',
+'Sebelum mulai, sistem memilih 1 pemain acak yang mengetik tema untuk semua.': 'قبل البدء يختار النظام لاعبًا عشوائيًا واحدًا يكتب الموضوع للجميع.',
+'Pemain dipasangkan acak berdua. Tiap pasangan menggambar di 1 kanvas yang sama secara bersamaan. Minimal 4 pemain dan jumlahnya harus genap.': 'يُقسَّم اللاعبون عشوائيًا إلى أزواج. يرسم كل زوج على نفس اللوحة في نفس الوقت. الحد الأدنى 4 لاعبين ويجب أن يكون العدد زوجيًا.',
+'Nama kamu': 'اسمك', 'Kode room': 'رمز الغرفة', '(kosongkan untuk membuat room baru)': '(اتركه فارغًا لإنشاء غرفة جديدة)', 'masukkan kode': 'أدخل الرمز',
+'Jadikan room publik': 'اجعل الغرفة عامة', 'Tampil di beranda semua pemain, siapa saja bisa join tanpa kode.': 'تظهر في الصفحة الرئيسية لجميع اللاعبين ويمكن لأي شخص الانضمام بدون رمز.',
+'Masuk': 'دخول', 'Teman & Profil': 'الأصدقاء والملف الشخصي', 'Profil saya': 'ملفي الشخصي',
+'ID kamu — kasih ke teman supaya bisa menambahkanmu:': 'معرّفك — أعطه لصديقك ليضيفك:', '📋 Salin ID': '📋 نسخ المعرّف',
+'Permintaan pertemanan': 'طلبات الصداقة', 'Tambah teman': 'إضافة صديق', 'ID teman (6 karakter)': 'معرّف الصديق (6 أحرف)', 'Kirim': 'إرسال',
+'Temanmu harus sedang membuka game ini supaya permintaan sampai.': 'يجب أن تكون اللعبة مفتوحة عند صديقك حتى يصله الطلب.',
+'Teman (': 'الأصدقاء (', '🔄 Cek status': '🔄 تحقق من الحالة', 'Cadangan akun': 'نسخة احتياطية للحساب',
+'Simpan kode ini kalau ganti HP atau membersihkan data browser. Jangan pakai ID yang sama di dua perangkat sekaligus.': 'احتفظ بهذا الرمز في حال غيّرت هاتفك أو مسحت بيانات المتصفح. لا تستخدم نفس المعرّف على جهازين في الوقت نفسه.',
+'Buat kode cadangan': 'إنشاء رمز احتياطي', '📋 Salin kode': '📋 نسخ الرمز', 'Tempel kode cadangan di sini untuk memulihkan': 'الصق الرمز الاحتياطي هنا للاستعادة',
+'Pulihkan dari kode': 'استعادة من الرمز', 'Kode room — bagikan ke teman': 'رمز الغرفة — شاركه مع أصدقائك', 'Pemain (': 'اللاعبون (',
+'Room publik': 'غرفة عامة', 'Tampil di beranda semua pemain, siapa saja bisa join tanpa kode (selama masih di lobi).': 'تظهر في الصفحة الرئيسية لجميع اللاعبين ويمكن لأي شخص الانضمام بدون رمز (ما دامت في الردهة).',
+'Mulai Game': 'ابدأ اللعبة', 'TEMA': 'الموضوع', 'Bersihkan': 'مسح', 'Perkecil': 'تصغير', 'Perbesar': 'تكبير',
+'Gelap ◀ ▶ Terang': 'داكن ◀ ▶ فاتح', 'Tebal': 'السُّمك', 'Kuas': 'فرشاة', 'Hapus': 'ممحاة', 'Ember cat': 'تعبئة', 'Pipet': 'قطّارة', 'Warna': 'لون', 'Roda warna': 'العجلة', 'Geser': 'تحريك',
+'Selesai — Kirim Gambar': 'تم — أرسل الرسمة', 'Terkirim ✅': 'تم الإرسال ✅', 'Menunggu… (': 'بالانتظار… (', 'selesai)': 'أنهوا)', 'Edit lagi': 'تعديل مجددًا',
+'🏆 Hasil Akhir': '🏆 النتائج النهائية', 'Main Lagi': 'العب مجددًا', 'VOTE TEMA': 'التصويت على الموضوع', 'Pilih tema yang mau digambar': 'اختر الموضوع الذي تريد رسمه',
+'TEMA DARI PEMAIN': 'موضوع من لاعب', 'Ketik tema (maks 30 huruf)': 'اكتب موضوعًا (30 حرفًا كحد أقصى)', 'Gunakan tema ini': 'استخدم هذا الموضوع',
+'Chat': 'دردشة', '💬 Chat room': '💬 دردشة الغرفة', 'Tutup': 'إغلاق', 'Tulis pesan…': 'اكتب رسالة…',
+'🌐 Bahasa · Language · 言語 · اللغة': '🌐 Bahasa · Language · 言語 · اللغة',
+'Minimal 2 pemain': 'لاعبان على الأقل', 'Mode Duo butuh minimal 4 pemain dan jumlahnya genap (sekarang {n}).': 'الوضع الثنائي يحتاج 4 لاعبين على الأقل وبعدد زوجي (الحالي {n}).',
+'Game sedang berjalan, tunggu ronde berikutnya': 'اللعبة جارية، انتظر الجولة التالية', 'Room penuh': 'الغرفة ممتلئة', 'Host menutup room': 'أغلق المضيف الغرفة', 'Koneksi ke host terputus': 'انقطع الاتصال بالمضيف',
+'Tidak bisa menghubungi layanan PeerJS. Pastikan internet aktif dan buka lewat browser biasa (Chrome), bukan pratinjau file.': 'تعذّر الوصول إلى خدمة PeerJS. تأكد من اتصالك بالإنترنت وافتح اللعبة في متصفح عادي (Chrome) وليس معاينة ملف.',
+'Gagal membuat room ({e}). Coba lagi.': 'فشل إنشاء الغرفة ({e}). حاول مرة أخرى.', 'Tidak bisa tersambung ke room. Cek kode atau jaringan.': 'تعذّر الاتصال بالغرفة. تحقق من الرمز أو الشبكة.',
+'Room tidak ditemukan': 'الغرفة غير موجودة', 'Gagal tersambung ({e})': 'فشل الاتصال ({e})', 'Nama wajib diisi': 'الاسم مطلوب', 'Pustaka PeerJS gagal dimuat. Cek internet.': 'تعذّر تحميل مكتبة PeerJS. تحقق من الإنترنت.',
+'Menghubungkan…': 'جارٍ الاتصال…', 'Kembali ke beranda? Room akan ditutup dan semua pemain dikeluarkan.': 'العودة إلى الرئيسية؟ ستُغلق الغرفة ويُخرَج جميع اللاعبين.', 'Keluar dari room dan kembali ke beranda?': 'مغادرة الغرفة والعودة إلى الرئيسية؟',
+'Ketuk salah satu tema untuk memilih. ': 'اضغط على أحد المواضيع للتصويت. ', 'Pilihanmu tersimpan, boleh diganti. ': 'تم حفظ اختيارك ويمكنك تغييره. ', '({voted}/{total} sudah memilih)': '(صوّت {voted}/{total})',
+'Kamu yang menentukan tema!': 'أنت من يحدد الموضوع!', '{name} sedang mengetik tema…': '{name} يكتب الموضوع…', 'Seorang pemain': 'لاعب',
+'Tema langsung dipakai untuk semua pemain. Kalau waktu habis, tema acak dipakai.': 'يُطبَّق الموضوع على الجميع فورًا. إذا انتهى الوقت يُستخدم موضوع عشوائي.', 'Tema akan muncul begitu selesai. Kalau waktu habis, tema acak dipakai.': 'سيظهر الموضوع فور الانتهاء. إذا انتهى الوقت يُستخدم موضوع عشوائي.',
+'⏳ Bersiap! Sebentar lagi gambar tampil satu per satu — ketuk bintang untuk menilai (5 detik per gambar).': '⏳ استعد! ستظهر الرسومات واحدة تلو الأخرى — اضغط على نجمة للتقييم (5 ثوانٍ لكل رسمة).',
+'Mode: {m}': 'الوضع: {m}', ' · 🌐 Publik': ' · 🌐 عامة', ' (kamu)': ' (أنت)',
+'Siap! {n} pemain jadi {p} pasangan (diacak saat game dimulai). Jangan tutup tab ini.': 'جاهز! {n} لاعبين يكوّنون {p} أزواج (يُعاد توزيعهم عند بدء اللعبة). لا تغلق هذه التبويبة.',
+'Minimal 2 pemain. Jangan tutup tab ini selama game.': 'لاعبان على الأقل. لا تغلق هذه التبويبة أثناء اللعبة.', 'Menunggu pemain lain… (Mode Duo butuh minimal 4 pemain & genap)': 'بانتظار لاعبين آخرين… (الوضع الثنائي يحتاج 4 لاعبين على الأقل وبعدد زوجي)', 'Menunggu host memulai game…': 'بانتظار المضيف لبدء اللعبة…',
+'TEMA DARI {name}': 'موضوع من {name}', '👥 Bersama: {name}': '👥 مع: {name}', ' (keluar)': ' (غادر)', ' · Undo hanya membatalkan coretanmu': ' · التراجع يلغي خطوطك أنت فقط', 'Waktu habis! Mengumpulkan gambar…': 'انتهى الوقت! جارٍ جمع الرسومات…',
+'✓ Kamu memberi {n} bintang (bisa diubah selama 5 detik)': '✓ أعطيت {n} نجوم (يمكنك التغيير خلال 5 ثوانٍ)', 'Gambar {i} / {total}': 'الرسمة {i} / {total}',
+'Ini gambar kalian berdua — tidak bisa dinilai 😄': 'هذه رسمتكما معًا — لا يمكن تقييمها 😄', 'Ini gambarmu — kamu tidak bisa menilainya 😄': 'هذه رسمتك — لا يمكنك تقييمها 😄', 'Ketuk bintang untuk menilai!': 'اضغط على نجمة للتقييم!',
+'Tema: {t}': 'الموضوع: {t}', 'Tidak ada gambar yang terkumpul.': 'لم تُجمع أي رسومات.', 'Menunggu host untuk main lagi…': 'بانتظار المضيف لبدء جولة جديدة…',
+'🟢 Terhubung — temanmu bisa menemukanmu': '🟢 متصل — يمكن لأصدقائك العثور عليك', '🟠 ID ini sedang dipakai di perangkat/tab lain': '🟠 هذا المعرّف مستخدم على جهاز/تبويبة أخرى', '🔴 Pustaka PeerJS gagal dimuat': '🔴 تعذّر تحميل مكتبة PeerJS', '⏳ Menghubungkan…': '⏳ جارٍ الاتصال…',
+'Isi namamu dulu di Teman & Profil.': 'اكتب اسمك أولًا في الأصدقاء والملف الشخصي.', 'Menghubungkan ke room {name}…': 'جارٍ الاتصال بغرفة {name}…', 'ID harus 6 karakter (huruf/angka).': 'يجب أن يتكوّن المعرّف من 6 أحرف (حروف/أرقام).', 'Itu ID kamu sendiri 😄': 'هذا معرّفك أنت 😄',
+'Kalian sudah berteman.': 'أنتما صديقان بالفعل.', 'Isi namamu dulu di bagian Profil.': 'اكتب اسمك أولًا في قسم الملف الشخصي.', 'Mengirim permintaan…': 'جارٍ إرسال الطلب…', 'Belum terhubung ke layanan. Tunggu sebentar lalu coba lagi.': 'لم يتم الاتصال بالخدمة بعد. انتظر قليلًا ثم حاول مرة أخرى.',
+'Temanmu sedang offline atau ID salah. Minta dia membuka game ini, lalu coba lagi.': 'صديقك غير متصل أو أن المعرّف خاطئ. اطلب منه فتح هذه اللعبة ثم حاول مرة أخرى.', 'Kalian sekarang berteman ✅': 'أصبحتما صديقين ✅',
+'Permintaan terkirim. Menunggu {name} menyetujui.': 'تم إرسال الطلب. بانتظار موافقة {name}.', 'temanmu': 'صديقك', 'Menerima…': 'جارٍ القبول…', '{name} sedang offline. Coba terima lagi saat dia online.': '{name} غير متصل. حاول القبول مجددًا عندما يكون متصلًا.', 'Kamu berteman dengan {name} ✅': 'أصبحت صديقًا لـ {name} ✅',
+'Hapus {name} dari daftar teman?': 'حذف {name} من قائمة الأصدقاء؟', 'Terima': 'قبول', 'Tolak': 'رفض', 'Belum ada teman. Tambahkan lewat ID-nya.': 'لا يوجد أصدقاء بعد. أضفهم عبر معرّفهم.', 'Memeriksa…': 'جارٍ التحقق…',
+'Membuat room · {m} · {n}/{max}': 'ينشئ غرفة · {m} · {n}/{max}', 'Online': 'متصل', 'Offline': 'غير متصل', 'Tekan "Cek status"': 'اضغط «تحقق من الحالة»', 'Gabung': 'انضمام', 'Hapus teman': 'حذف الصديق', 'Belum ada teman.': 'لا يوجد أصدقاء بعد.', 'Tidak ada teman yang online.': 'لا يوجد أصدقاء متصلون.',
+'Room · {m} · {n}/{max}': 'غرفة · {m} · {n}/{max}', '{n} teman online': '{n} أصدقاء متصلون', '✅ Tersalin': '✅ تم النسخ', 'Salin manual: {id}': 'انسخ يدويًا: {id}', 'Kode tersalin ✅': 'تم نسخ الرمز ✅', 'Salin manual dari kotak di atas.': 'انسخ يدويًا من المربع أعلاه.',
+'Profil dan teman di HP ini akan diganti dengan data cadangan (ID {id}). Lanjut?': 'سيتم استبدال الملف الشخصي والأصدقاء على هذا الهاتف ببيانات النسخة الاحتياطية (المعرّف {id}). هل تريد المتابعة؟', 'Kode cadangan tidak valid.': 'الرمز الاحتياطي غير صالح.',
+'{n} room': '{n} غرف', 'Pustaka PeerJS gagal dimuat.': 'تعذّر تحميل مكتبة PeerJS.', 'Mencari room publik…': 'جارٍ البحث عن غرف عامة…',
+'Belum ada room publik. Buat sendiri: menu ☰ → pilih mode → centang "Jadikan room publik".': 'لا توجد غرف عامة بعد. أنشئ واحدة: القائمة ☰ ← اختر وضعًا ← فعّل «اجعل الغرفة عامة».', '{m} · {n}/{max} pemain': '{m} · {n}/{max} لاعبين', 'Join': 'انضمام',
+'Kucing': 'قطة', 'Rumah': 'منزل', 'Robot': 'روبوت', 'Hantu': 'شبح', 'Pasar': 'سوق', 'Dinosaurus': 'ديناصور', 'Pulau': 'جزيرة', 'Ikan': 'سمكة', 'Pizza': 'بيتزا', 'Astronot': 'رائد فضاء', 'Naga': 'تنين', 'Kota': 'مدينة', 'Gajah': 'فيل', 'Pohon': 'شجرة', 'Monster': 'وحش', 'Bulan': 'قمر', 'Sepeda': 'دراجة', 'Warung': 'كشك طعام', 'Pahlawan': 'بطل', 'Ayam': 'دجاجة',
+'Es krim': 'آيس كريم', 'Kereta api': 'قطار', 'Alien': 'كائن فضائي', 'Kastil': 'قلعة', 'Burung': 'طائر', 'Banjir': 'فيضان', 'Tikus': 'فأر', 'Penyihir': 'ساحر', 'Gunung': 'جبل', 'Kapal': 'سفينة', 'Sekolah': 'مدرسة', 'Malam': 'ليل', 'Raksasa': 'عملاق', 'Sawah': 'حقل أرز', 'Kopi': 'قهوة', 'Minuman': 'مشروب', 'Laut': 'بحر', 'Skateboard': 'لوح تزلج', 'Hutan': 'غابة',
+'Kardus': 'صندوق كرتون', 'Dokter': 'طبيب', 'Permen': 'حلوى', 'Keju': 'جبن', 'Cokelat': 'شوكولاتة', 'Sungai': 'نهر'
+}
+};
+// terjemahkan teks sumber (Indonesia); {x} diganti nilai v.x
+function tr(s, v) {
+  let o = (LANG !== 'id' && DICT[LANG] && DICT[LANG][s]) || s;
+  if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
+  return o;
+}
+// teks statis di HTML: dicatat sekali di awal, lalu diterjemahkan ulang tiap ganti bahasa
+const STATIC_I18N = [];
+function indexStatic() {
+  const w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+    const p = n.parentNode.nodeName;
+    return (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA' || !n.nodeValue.trim()) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+  for (let n; (n = w.nextNode());) { const m = n.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/); STATIC_I18N.push({ n, pre: m[1], key: m[2].replace(/\s+/g, ' '), post: m[3] }); }
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => ['placeholder', 'title', 'aria-label'].forEach(a => { if (el.hasAttribute(a)) STATIC_I18N.push({ el, a, key: el.getAttribute(a) }); }));
+}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  STATIC_I18N.forEach(o => {
+    if (o.n) { if (o.n.isConnected) o.n.nodeValue = o.pre + tr(o.key) + o.post; }
+    else o.el.setAttribute(o.a, tr(o.key));
+  });
+  document.querySelectorAll('#langRow button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  if ($('joinTitle') && chosenMode && MODES[chosenMode]) { $('joinTitle').textContent = tr(MODES[chosenMode].name); $('joinDesc').textContent = tr(MODES[chosenMode].desc); }
+  try { setPresStatus(); renderFriends(); renderPub(); } catch (_) {}
+}
+function setLang(l) {
+  if (!LANGS[l]) return;
+  LANG = l; try { localStorage.setItem('gbr-lang', l); } catch (_) {}
+  applyLang();
+}
+
+DICT.en['Nama kamu untuk bermain:'] = 'Your name to play:';
+DICT.ja['Undo'] = '元に戻す'; DICT.ja['Redo'] = 'やり直し'; DICT.ja['Reset zoom'] = 'ズームをリセット';
+DICT.ar['Undo'] = 'تراجع'; DICT.ar['Redo'] = 'إعادة'; DICT.ar['Reset zoom'] = 'إعادة ضبط التكبير';
+DICT.ja['Nama kamu untuk bermain:'] = '遊ぶための名前を入力:';
+DICT.ar['Nama kamu untuk bermain:'] = 'اسمك للعب:';
+function buildLangUI() {
+  const r = $('langRow'); if (!r) return;
+  Object.keys(LANGS).forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = k; b.textContent = LANGS[k];
+    b.onclick = e => { e.stopPropagation(); setLang(k); };
+    r.append(b);
+  });
+}
+buildLangUI(); indexStatic();   // HTML masih utuh di titik ini, jadi semua teks statis tercatat dengan benar
 const showScreen = id => {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   // tombol menu ☰ hanya tampil di beranda
@@ -465,8 +727,8 @@ document.addEventListener('click', e => { if (!$('menuPanel').contains(e.target)
 let chosenMode = 'classic';
 function openJoin(mode) {
   chosenMode = mode;
-  $('joinTitle').textContent = MODES[mode].name;
-  $('joinDesc').textContent = MODES[mode].desc;
+  $('joinTitle').textContent = tr(MODES[mode].name);
+  $('joinDesc').textContent = tr(MODES[mode].desc);
   $('joinErr').textContent = '';
   showScreen('join');
 }
@@ -539,7 +801,7 @@ function hState() {
     results: H.phase === 'results' ? H.results : null };
 }
 const hPush = () => { hBroadcast(hState()); if (window.frReady) pubSync(); };
-const randTheme = () => THEMES[Math.floor(Math.random() * THEMES.length)];
+const randTheme = () => tr(THEMES[Math.floor(Math.random() * THEMES.length)]);   // THEMES = kunci Indonesia, tema ditampilkan sesuai bahasa host
 const connectedPlayers = () => [...H.players.values()].filter(p => p.connected);
 
 // ----- Mode Duo: pasangan acak; gambar sepasang disimpan di bawah id "lead" (anggota pertama) -----
@@ -562,7 +824,7 @@ function hStart() {
   H.theme = null; H.themeBy = null; H.votes = new Map(); H.options = []; H.picker = null;
   if (H.mode === 'duo') hMakePairs();     // tema tetap acak seperti classic (cabang else di bawah)
   if (H.mode === 'vote') {
-    H.options = shuffle([...THEMES]).slice(0, 4);
+    H.options = shuffle(THEMES.map(t => tr(t))).slice(0, 4);
     H.phase = 'voting'; H.endsAt = Date.now() + VOTE_SECONDS * 1000;
     hPush();
     H.timer = setTimeout(hFinishVote, VOTE_SECONDS * 1000);
@@ -675,7 +937,7 @@ function hAction(pid, m) {
     if (H.phase !== 'lobby') return;
     const n = connectedPlayers().length;
     if (n < 2) return hSend(p, { type: 'notice', msg: 'Minimal 2 pemain' });
-    if (H.mode === 'duo' && (n < 4 || n % 2 === 1)) return hSend(p, { type: 'notice', msg: `Mode Duo butuh minimal 4 pemain dan jumlahnya genap (sekarang ${n}).` });
+    if (H.mode === 'duo' && (n < 4 || n % 2 === 1)) return hSend(p, { type: 'notice', msg: 'Mode Duo butuh minimal 4 pemain dan jumlahnya genap (sekarang {n}).', v: { n } });
     hStart();
   } else if (m.t === 'vote') {             // voting tema (boleh ganti pilihan selama waktu belum habis)
     const i = Math.floor(+m.idx);
@@ -763,7 +1025,7 @@ function hDrop(id) {
 // ====================== KONEKSI ======================
 function makeCode() { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join(''); }
 let joinErrTarget = 'joinErr';
-const joinErr = t => { $(joinErrTarget).textContent = t; $('joinBtn').disabled = false; };
+const joinErr = t => { $(joinErrTarget).textContent = tr(t); $('joinBtn').disabled = false; };
 
 function createRoom(name, tries = 0) {
   H.mode = chosenMode; H.isPublic = $('pubChk').checked;
@@ -784,7 +1046,7 @@ function createRoom(name, tries = 0) {
   p.on('error', e => {
     clearTimeout(to);
     if (e.type === 'unavailable-id' && tries < 5) return createRoom(name, tries + 1);
-    joinErr('Gagal membuat room (' + e.type + '). Coba lagi.');
+    joinErr(tr('Gagal membuat room ({e}). Coba lagi.', { e: e.type }));
   });
 }
 
@@ -793,7 +1055,7 @@ function joinRoom(name, code) {
   let done = false;
   const fail = t => { if (done) return; done = true; try { p.destroy(); } catch (_) {} joinErr(t); };
   const timeout = setTimeout(() => fail('Tidak bisa tersambung ke room. Cek kode atau jaringan.'), 15000);
-  p.on('error', e => fail(e.type === 'peer-unavailable' ? 'Room tidak ditemukan' : 'Gagal tersambung (' + e.type + ')'));
+  p.on('error', e => fail(e.type === 'peer-unavailable' ? 'Room tidak ditemukan' : tr('Gagal tersambung ({e})', { e: e.type })));
   p.on('open', id => {
     const conn = p.connect(PREFIX + code, { reliable: true });
     conn.on('open', () => {
@@ -802,7 +1064,7 @@ function joinRoom(name, code) {
       conn.send({ t: 'hello', name });
     });
     conn.on('data', m => onMsg(m));
-    conn.on('close', () => { if (done && S && !leaving) { alert('Koneksi ke host terputus'); location.reload(); } });
+    conn.on('close', () => { if (done && S && !leaving) { alert(tr('Koneksi ke host terputus')); location.reload(); } });
   });
 }
 
@@ -814,7 +1076,7 @@ $('joinBtn').onclick = () => {
   prof.name = cleanName(myName); saveProf();
   if (typeof Peer === 'undefined') return joinErr('Pustaka PeerJS gagal dimuat. Cek internet.');
   $('joinBtn').disabled = true;
-  $('joinErr').textContent = 'Menghubungkan…';
+  $('joinErr').textContent = tr('Menghubungkan…');
   const code = $('roomCode').value.trim().toUpperCase();
   code ? joinRoom(myName, code) : createRoom(myName);
 };
@@ -823,7 +1085,7 @@ $('joinBtn').onclick = () => {
 let leaving = false;
 $('leaveBtn').onclick = () => {
   if (leaving) return;
-  if (!confirm(isHost ? 'Kembali ke beranda? Room akan ditutup dan semua pemain dikeluarkan.' : 'Keluar dari room dan kembali ke beranda?')) return;
+  if (!confirm(tr(isHost ? 'Kembali ke beranda? Room akan ditutup dan semua pemain dikeluarkan.' : 'Keluar dari room dan kembali ke beranda?'))) return;
   leaving = true;
   if (isHost) H.players.forEach(p => { if (p.id !== 'host') hSend(p, { type: 'fatal', msg: 'Host menutup room' }); });
   else act({ t: 'leave' });
@@ -842,8 +1104,8 @@ function onMsg(m) {
   else if (m.type === 'chatlog') { $('chatList').innerHTML = ''; m.msgs.forEach(x => chatAdd(x, false)); }
   else if (m.type === 'collect') submitDrawing();
   else if (m.type === 'show') { offset = m.now - Date.now(); imgCache[m.ownerId] = m.image; showDrawing(m); }
-  else if (m.type === 'notice') $('lobbyErr').textContent = m.msg;
-  else if (m.type === 'fatal') { alert(m.msg); location.reload(); }
+  else if (m.type === 'notice') $('lobbyErr').textContent = tr(m.msg, m.v);
+  else if (m.type === 'fatal') { alert(tr(m.msg)); location.reload(); }
 }
 const now = () => Date.now() + offset;
 
@@ -889,7 +1151,7 @@ function renderVote() {
     list.appendChild(b);
   });
   const voted = Object.keys(S.votes || {}).length, total = S.players.filter(p => p.connected).length;
-  $('voteInfo').textContent = (mine === undefined ? 'Ketuk salah satu tema untuk memilih. ' : 'Pilihanmu tersimpan, boleh diganti. ') + `(${voted}/${total} sudah memilih)`;
+  $('voteInfo').textContent = tr(mine === undefined ? 'Ketuk salah satu tema untuk memilih. ' : 'Pilihanmu tersimpan, boleh diganti. ') + tr('({voted}/{total} sudah memilih)', { voted, total });
 }
 
 // ---------- Tema dari player ----------
@@ -898,9 +1160,9 @@ function renderPick() {
   showScreen('pick'); curRound = -1;
   const picker = S.players.find(p => p.id === S.picker);
   const me = S.picker === myId;
-  $('pickTitle').textContent = me ? 'Kamu yang menentukan tema!' : (picker ? picker.name : 'Seorang pemain') + ' sedang mengetik tema…';
+  $('pickTitle').textContent = me ? tr('Kamu yang menentukan tema!') : tr('{name} sedang mengetik tema…', { name: picker ? picker.name : tr('Seorang pemain') });
   $('pickForm').style.display = me ? '' : 'none';
-  $('pickWait').textContent = me ? 'Tema langsung dipakai untuk semua pemain. Kalau waktu habis, tema acak dipakai.' : 'Tema akan muncul begitu selesai. Kalau waktu habis, tema acak dipakai.';
+  $('pickWait').textContent = tr(me ? 'Tema langsung dipakai untuk semua pemain. Kalau waktu habis, tema acak dipakai.' : 'Tema akan muncul begitu selesai. Kalau waktu habis, tema acak dipakai.');
   if (me && !pickInit) { pickInit = true; $('themeInput').value = ''; setTimeout(() => $('themeInput').focus(), 100); }
 }
 function sendTheme() { const v = $('themeInput').value.trim(); if (!v) return; $('themeBtn').disabled = true; act({ t: 'settheme', text: v }); }
@@ -923,7 +1185,7 @@ function render() {
     if (!curShow) {   // jeda sebelum gambar pertama
       $('rimg').src = BLANK_IMG; $('rateCount').textContent = ''; $('prog').style.width = '100%';
       starBtns.forEach(b => b.disabled = true);
-      $('rateMsg').textContent = '⏳ Bersiap! Sebentar lagi gambar tampil satu per satu — ketuk bintang untuk menilai (5 detik per gambar).';
+      $('rateMsg').textContent = tr('⏳ Bersiap! Sebentar lagi gambar tampil satu per satu — ketuk bintang untuk menilai (5 detik per gambar).');
     }
   }
   else if (S.phase === 'results') renderResults();
@@ -933,24 +1195,24 @@ function render() {
 function renderLobby() {
   showScreen('lobby'); curRound = -1;
   $('lobbyCode').textContent = isHost ? peer.id.slice(PREFIX.length) : $('roomCode').value.trim().toUpperCase();
-  $('lobbyMode').textContent = 'Mode: ' + (MODES[S.mode] ? MODES[S.mode].name : 'Classic Mode') + (S.isPublic ? ' · 🌐 Publik' : '');
+  $('lobbyMode').textContent = tr('Mode: {m}', { m: tr(MODES[S.mode] ? MODES[S.mode].name : 'Classic Mode') }) + (S.isPublic ? tr(' · 🌐 Publik') : '');
   $('pubLobbyRow').style.display = isHost ? '' : 'none'; $('pubLobby').checked = !!S.isPublic;
   $('pcount').textContent = S.players.length;
   $('plist').innerHTML = '';
   S.players.forEach(p => {
     const d = document.createElement('div');
     d.className = 'chip' + (p.connected ? '' : ' off');
-    d.textContent = p.name + (p.id === S.hostId ? ' 👑' : '') + (p.id === myId ? ' (kamu)' : '');
+    d.textContent = p.name + (p.id === S.hostId ? ' 👑' : '') + (p.id === myId ? tr(' (kamu)') : '');
     $('plist').appendChild(d);
   });
   const n = S.players.filter(p => p.connected).length;
   const duoBad = S.mode === 'duo' && (n < 4 || n % 2 === 1);   // duo: minimal 4 & genap
   $('startBtn').style.display = isHost ? '' : 'none';
   $('startBtn').disabled = isHost && duoBad;
-  if (isHost) $('waitMsg').textContent = S.mode !== 'duo' ? 'Minimal 2 pemain. Jangan tutup tab ini selama game.'
-    : duoBad ? `Mode Duo butuh minimal 4 pemain dan jumlahnya genap (sekarang ${n}).`
-    : `Siap! ${n} pemain jadi ${n / 2} pasangan (diacak saat game dimulai). Jangan tutup tab ini.`;
-  else $('waitMsg').textContent = duoBad ? 'Menunggu pemain lain… (Mode Duo butuh minimal 4 pemain & genap)' : 'Menunggu host memulai game…';
+  if (isHost) $('waitMsg').textContent = S.mode !== 'duo' ? tr('Minimal 2 pemain. Jangan tutup tab ini selama game.')
+    : duoBad ? tr('Mode Duo butuh minimal 4 pemain dan jumlahnya genap (sekarang {n}).', { n })
+    : tr('Siap! {n} pemain jadi {p} pasangan (diacak saat game dimulai). Jangan tutup tab ini.', { n, p: n / 2 });
+  else $('waitMsg').textContent = tr(duoBad ? 'Menunggu pemain lain… (Mode Duo butuh minimal 4 pemain & genap)' : 'Menunggu host memulai game…');
 }
 $('startBtn').onclick = () => { $('lobbyErr').textContent = ''; act({ t: 'start' }); };
 
@@ -1345,7 +1607,7 @@ wrap.addEventListener('pointerdown', closePops);
 let overlayTimer = null;
 function showThemeOverlay(text, by) {
   $('themeBig').textContent = text;
-  $('themeLbl').textContent = by ? 'TEMA DARI ' + by.toUpperCase() : 'TEMA';
+  $('themeLbl').textContent = by ? tr('TEMA DARI {name}', { name: by.toUpperCase() }) : tr('TEMA');
   const o = $('themeOverlay'); o.classList.add('show');
   clearTimeout(overlayTimer);
   overlayTimer = setTimeout(() => o.classList.remove('show'), 3000);
@@ -1361,12 +1623,12 @@ function renderDraw() {
   $('duoInfo').style.display = duo ? '' : 'none';
   if (duo) {
     const q = S.players.find(x => x.id === duoPartner());
-    $('duoInfo').textContent = '👥 Bersama: ' + (q ? q.name + (q.connected ? '' : ' (keluar)') : '—') + ' · Undo hanya membatalkan coretanmu';
+    $('duoInfo').textContent = tr('👥 Bersama: {name}', { name: q ? q.name + (q.connected ? '' : tr(' (keluar)')) : '—' }) + tr(' · Undo hanya membatalkan coretanmu');
   }
   $('clearBtn').style.display = duo ? 'none' : '';
   $('drawActions').style.display = S.phase === 'drawing' ? '' : 'none';
   updateReadyUI();
-  $('drawNote').textContent = S.phase === 'collecting' ? 'Waktu habis! Mengumpulkan gambar…' : '';
+  $('drawNote').textContent = S.phase === 'collecting' ? tr('Waktu habis! Mengumpulkan gambar…') : '';
 }
 setInterval(() => {
   if (!S || S.phase !== 'drawing') return;
@@ -1387,7 +1649,7 @@ function submitDrawing() {
   submitted = true; drawing = false;
   $('timer').textContent = '0:00';
   $('drawActions').style.display = 'none';
-  $('drawNote').textContent = 'Waktu habis! Mengumpulkan gambar…';
+  $('drawNote').textContent = tr('Waktu habis! Mengumpulkan gambar…');
   if (isDuo()) {         // duo: tunggu sebentar agar coretan terakhir pasangan ikut masuk, lalu kirim kanvas bersama
     setTimeout(() => { duoReplay(); act({ t: 'submit', image: exportImage() }); }, 350);   // gambar ulang urutan resmi dulu
     return;
@@ -1400,7 +1662,8 @@ function updateReadyUI() {
   const conn = S ? S.players.filter(p => p.connected) : [];
   $('submitBtn').style.display = myReady ? 'none' : '';
   $('waitBox').style.display = myReady ? '' : 'none';
-  $('readyCount').textContent = conn.filter(p => p.ready).length + '/' + conn.length;
+  const rc = conn.filter(p => p.ready).length + '/' + conn.length;
+  $('readyCount').textContent = rc; $('readyBadge').textContent = rc;
 }
 $('submitBtn').onclick = () => {
   if (timeUp() || myReady) return;
@@ -1424,7 +1687,7 @@ for (let i = 1; i <= 5; i++) {
   b.onclick = () => {
     if (!curShow || isMineShow(curShow)) return;
     myStars = i; paintStars(); act({ t: 'rate', stars: i, idx: curShow.idx });
-    $('rateMsg').textContent = '✓ Kamu memberi ' + i + ' bintang (bisa diubah selama 5 detik)';
+    $('rateMsg').textContent = tr('✓ Kamu memberi {n} bintang (bisa diubah selama 5 detik)', { n: i });
   };
   $('stars').appendChild(b); starBtns.push(b);
 }
@@ -1433,11 +1696,11 @@ function paintStars() { starBtns.forEach((b, i) => b.classList.toggle('on', i < 
 function showDrawing(m) {
   curShow = m; myStars = 0; paintStars(); showScreen('rate');
   $('rimg').src = m.image;
-  $('rateCount').textContent = `Gambar ${m.idx + 1} / ${m.total}`;
+  $('rateCount').textContent = tr('Gambar {i} / {total}', { i: m.idx + 1, total: m.total });
   if (S) $('rateTheme').textContent = S.theme || '';
   const mine = isMineShow(m);
   starBtns.forEach(b => b.disabled = mine);
-  $('rateMsg').textContent = mine ? (isDuo() ? 'Ini gambar kalian berdua — tidak bisa dinilai 😄' : 'Ini gambarmu — kamu tidak bisa menilainya 😄') : 'Ketuk bintang untuk menilai!';
+  $('rateMsg').textContent = tr(mine ? (isDuo() ? 'Ini gambar kalian berdua — tidak bisa dinilai 😄' : 'Ini gambarmu — kamu tidak bisa menilainya 😄') : 'Ketuk bintang untuk menilai!');
   const dur = m.endsAt - m.now, start = performance.now();
   (function tick() {
     if (curShow !== m) return;
@@ -1451,18 +1714,18 @@ function showDrawing(m) {
 const starsTxt = avg => { const f = Math.round(avg); return '★'.repeat(f) + '☆'.repeat(5 - f); };
 function renderResults() {
   showScreen('results'); curShow = null;
-  $('resTheme').textContent = 'Tema: ' + (S.theme || '');
+  $('resTheme').textContent = tr('Tema: {t}', { t: S.theme || '' });
   const list = $('resList'); list.innerHTML = '';
-  if (!S.results || !S.results.length) list.innerHTML = '<div class="card center muted">Tidak ada gambar yang terkumpul.</div>';
+  if (!S.results || !S.results.length) list.innerHTML = '<div class="card center muted">' + tr('Tidak ada gambar yang terkumpul.') + '</div>';
   (S.results || []).forEach((r, i) => {
     const d = document.createElement('div'); d.className = 'card rank';
     d.innerHTML = `<div class="pos">${['🥇', '🥈', '🥉'][i] || (i + 1)}</div><img alt=""><div><b></b><div style="color:#ffb400;font-size:26px;font-weight:800">⭐ ${r.total}</div><div style="color:#ffb400;font-size:16px">${starsTxt(r.avg)}</div><div class="muted" style="font-size:13px">${r.count ? 'Total ' + r.total + ' bintang dari ' + r.count + ' penilai (rata-rata ' + r.avg.toFixed(2) + ')' : 'Belum ada yang menilai'}</div></div>`;
     d.querySelector('img').src = imgCache[r.id] || '';
-    d.querySelector('b').textContent = r.name + ((r.members || [r.id]).includes(myId) ? ' (kamu)' : '');
+    d.querySelector('b').textContent = r.name + ((r.members || [r.id]).includes(myId) ? tr(' (kamu)') : '');
     list.appendChild(d);
   });
   $('againBtn').style.display = isHost ? '' : 'none';
-  $('againWait').textContent = isHost ? '' : 'Menunggu host untuk main lagi…';
+  $('againWait').textContent = isHost ? '' : tr('Menunggu host untuk main lagi…');
 }
 $('againBtn').onclick = () => act({ t: 'reset' });
 
@@ -1493,9 +1756,9 @@ let pres = null, presReady = false, presRetry = null, presErr = '';
 const presWait = new Map();   // uid -> Set(fungsi 'offline')
 const fstat = {};             // uid -> {s:'cek'|'off'|'on'|'room', code, mode, n}
 function setPresStatus() {
-  $('presState').textContent = presReady ? '🟢 Terhubung — temanmu bisa menemukanmu'
+  $('presState').textContent = tr(presReady ? '🟢 Terhubung — temanmu bisa menemukanmu'
     : presErr === 'dipakai' ? '🟠 ID ini sedang dipakai di perangkat/tab lain'
-    : typeof Peer === 'undefined' ? '🔴 Pustaka PeerJS gagal dimuat' : '⏳ Menghubungkan…';
+    : typeof Peer === 'undefined' ? '🔴 Pustaka PeerJS gagal dimuat' : '⏳ Menghubungkan…');
 }
 function startPresence() {
   if (typeof Peer === 'undefined' || pres) return;
@@ -1568,7 +1831,7 @@ function presCall(uid, msg, timeout = 7000) {
     c.on('error', off);
   });
 }
-const frMsg = (t, id = 'frErr') => { $(id).textContent = t; };
+const frMsg = (t, id = 'frErr') => { $(id).textContent = tr(t); };
 async function refreshStatus(silent) {
   if (!prof.friends.length) { renderQuick(); return; }
   if (silent !== true) prof.friends.forEach(f => { fstat[f.id] = { s: 'cek' }; });
@@ -1592,7 +1855,7 @@ function joinFriend(f, tgt = 'frErr') {
   if (!prof.name) return frMsg('Isi namamu dulu di Teman & Profil.', tgt);
   if (typeof Peer === 'undefined') return frMsg('Pustaka PeerJS gagal dimuat. Cek internet.', tgt);
   myName = prof.name; $('roomCode').value = st.code; joinErrTarget = tgt;
-  $('joinBtn').disabled = true; frMsg('Menghubungkan ke room ' + f.name + '…', tgt);
+  $('joinBtn').disabled = true; frMsg(tr('Menghubungkan ke room {name}…', { name: f.name }), tgt);
   joinRoom(myName, st.code);
 }
 async function sendReq() {
@@ -1607,18 +1870,18 @@ async function sendReq() {
   if (r.err === 'noservice') return frMsg('Belum terhubung ke layanan. Tunggu sebentar lalu coba lagi.');
   if (r.err) return frMsg('Temanmu sedang offline atau ID salah. Minta dia membuka game ini, lalu coba lagi.');
   if (r.ok.t === 'facc') { addFriend(uid, r.ok.name); frMsg('Kalian sekarang berteman ✅'); }
-  else { if (!prof.sent.includes(uid)) prof.sent.push(uid); saveProf(); frMsg('Permintaan terkirim. Menunggu ' + (cleanName(r.ok.name) || 'temanmu') + ' menyetujui.'); }
+  else { if (!prof.sent.includes(uid)) prof.sent.push(uid); saveProf(); frMsg(tr('Permintaan terkirim. Menunggu {name} menyetujui.', { name: cleanName(r.ok.name) || tr('temanmu') })); }
   $('frAddId').value = '';
 }
 async function acceptReq(q) {
   frMsg('Menerima…');
   const r = await presCall(q.id, { t: 'facc' });
-  if (r.err) return frMsg(q.name + ' sedang offline. Coba terima lagi saat dia online.');
-  addFriend(q.id, q.name); frMsg('Kamu berteman dengan ' + q.name + ' ✅'); refreshStatus();
+  if (r.err) return frMsg(tr('{name} sedang offline. Coba terima lagi saat dia online.', { name: q.name }));
+  addFriend(q.id, q.name); frMsg(tr('Kamu berteman dengan {name} ✅', { name: q.name })); refreshStatus();
 }
 function rejectReq(q) { prof.incoming = prof.incoming.filter(x => x.id !== q.id); saveProf(); renderFriends(); }
 function removeFriend(f) {
-  if (!confirm('Hapus ' + f.name + ' dari daftar teman?')) return;
+  if (!confirm(tr('Hapus {name} dari daftar teman?', { name: f.name }))) return;
   prof.friends = prof.friends.filter(x => x.id !== f.id); delete fstat[f.id]; saveProf(); renderFriends();
 }
 function renderFriends() {
@@ -1634,39 +1897,39 @@ function renderFriends() {
   const rl = $('reqList'); rl.textContent = '';
   prof.incoming.forEach(q => {
     const row = mk('div', 'frRow'), nm = mk('div', 'nm'); nm.append(mk('b', '', q.name), mk('small', '', 'ID ' + q.id));
-    const ok = mk('button', 'btn', 'Terima'); ok.onclick = () => acceptReq(q);
-    const no = mk('button', 'ic', '✖'); no.setAttribute('aria-label', 'Tolak'); no.onclick = () => rejectReq(q);
+    const ok = mk('button', 'btn', tr('Terima')); ok.onclick = () => acceptReq(q);
+    const no = mk('button', 'ic', '✖'); no.setAttribute('aria-label', tr('Tolak')); no.onclick = () => rejectReq(q);
     row.append(nm, ok, no); rl.append(row);
   });
   // daftar teman
   const fl = $('frList'); fl.textContent = '';
-  if (!prof.friends.length) fl.append(mk('p', 'muted', 'Belum ada teman. Tambahkan lewat ID-nya.'));
+  if (!prof.friends.length) fl.append(mk('p', 'muted', tr('Belum ada teman. Tambahkan lewat ID-nya.')));
   prof.friends.forEach(f => {
     const st = fstat[f.id] || { s: '' };
     const row = mk('div', 'frRow'), nm = mk('div', 'nm');
-    const label = st.s === 'cek' ? 'Memeriksa…' : st.s === 'room' ? 'Membuat room · ' + ((MODES[st.mode] || {}).name || 'Classic') + ' · ' + st.n + '/' + MAX_PLAYERS
-      : st.s === 'on' ? 'Online' : st.s === 'off' ? 'Offline' : 'Tekan "Cek status"';
+    const label = st.s === 'cek' ? tr('Memeriksa…') : st.s === 'room' ? tr('Membuat room · {m} · {n}/{max}', { m: tr((MODES[st.mode] || {}).name || 'Classic Mode'), n: st.n, max: MAX_PLAYERS })
+      : st.s === 'on' ? tr('Online') : st.s === 'off' ? tr('Offline') : tr('Tekan "Cek status"');
     nm.append(mk('b', '', f.name), mk('small', '', label));
     row.append(mk('span', 'dotS ' + (st.s === 'room' ? 'room' : st.s === 'on' ? 'on' : '')), nm);
-    if (st.s === 'room') { const g = mk('button', 'btn', 'Gabung'); g.onclick = () => joinFriend(f); row.append(g); }
-    const rm = mk('button', 'ic', '🗑️'); rm.setAttribute('aria-label', 'Hapus teman'); rm.onclick = () => removeFriend(f);
+    if (st.s === 'room') { const g = mk('button', 'btn', tr('Gabung')); g.onclick = () => joinFriend(f); row.append(g); }
+    const rm = mk('button', 'ic', '🗑️'); rm.setAttribute('aria-label', tr('Hapus teman')); rm.onclick = () => removeFriend(f);
     row.append(rm); fl.append(row);
   });
 }
 function renderQuick() {
   const on = prof.friends.filter(f => fstat[f.id] && (fstat[f.id].s === 'on' || fstat[f.id].s === 'room'));
   $('quickBadge').textContent = on.length; $('quickBadge').classList.toggle('zero', !on.length);
-  $('quickBtn').setAttribute('aria-label', on.length + ' teman online');
+  $('quickBtn').setAttribute('aria-label', tr('{n} teman online', { n: on.length }));
   if (!$('quickPanel').classList.contains('open')) return;
   const l = $('quickList'); l.textContent = '';
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  if (!prof.friends.length) l.append(mk('p', 'muted', 'Belum ada teman.'));
-  else if (!on.length) l.append(mk('p', 'muted', fstat[prof.friends[0].id] && fstat[prof.friends[0].id].s === 'cek' ? 'Memeriksa…' : 'Tidak ada teman yang online.'));
+  if (!prof.friends.length) l.append(mk('p', 'muted', tr('Belum ada teman.')));
+  else if (!on.length) l.append(mk('p', 'muted', fstat[prof.friends[0].id] && fstat[prof.friends[0].id].s === 'cek' ? tr('Memeriksa…') : tr('Tidak ada teman yang online.')));
   on.forEach(f => {
     const st = fstat[f.id], row = mk('div', 'frRow'), nm = mk('div', 'nm');
-    nm.append(mk('b', '', f.name), mk('small', '', st.s === 'room' ? 'Room · ' + ((MODES[st.mode] || {}).name || 'Classic') + ' · ' + st.n + '/' + MAX_PLAYERS : 'Online'));
+    nm.append(mk('b', '', f.name), mk('small', '', st.s === 'room' ? tr('Room · {m} · {n}/{max}', { m: tr((MODES[st.mode] || {}).name || 'Classic Mode'), n: st.n, max: MAX_PLAYERS }) : tr('Online')));
     row.append(mk('span', 'dotS ' + (st.s === 'room' ? 'room' : 'on')), nm);
-    if (st.s === 'room') { const g = mk('button', 'btn', 'Gabung'); g.onclick = () => joinFriend(f, 'qMsg'); row.append(g); }
+    if (st.s === 'room') { const g = mk('button', 'btn', tr('Gabung')); g.onclick = () => joinFriend(f, 'qMsg'); row.append(g); }
     l.append(row);
   });
 }
@@ -1685,7 +1948,7 @@ $('frRefresh').onclick = refreshStatus;
 $('frAddBtn').onclick = sendReq;
 $('frAddId').addEventListener('keydown', e => { if (e.key === 'Enter') sendReq(); });
 $('frName').addEventListener('input', () => { prof.name = cleanName($('frName').value); saveProf(); $('name').value = prof.name; });
-$('copyUid').onclick = async () => { try { await navigator.clipboard.writeText(prof.uid); $('copyUid').textContent = '✅ Tersalin'; } catch (_) { $('copyUid').textContent = 'Salin manual: ' + prof.uid; } setTimeout(() => $('copyUid').textContent = '📋 Salin ID', 2000); };
+$('copyUid').onclick = async () => { try { await navigator.clipboard.writeText(prof.uid); $('copyUid').textContent = tr('✅ Tersalin'); } catch (_) { $('copyUid').textContent = tr('Salin manual: {id}', { id: prof.uid }); } setTimeout(() => $('copyUid').textContent = tr('📋 Salin ID'), 2000); };
 // cadangan akun
 const b64enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 $('bkMake').onclick = () => {
@@ -1699,7 +1962,7 @@ $('bkRestore').onclick = () => {
     if (!s.startsWith('GBR1.')) throw 0;
     const o = JSON.parse(decodeURIComponent(escape(atob(s.slice(5)))));
     if (!o || !UID_RE.test(o.uid)) throw 0;
-    if (!confirm('Profil dan teman di HP ini akan diganti dengan data cadangan (ID ' + o.uid + '). Lanjut?')) return;
+    if (!confirm(tr('Profil dan teman di HP ini akan diganti dengan data cadangan (ID {id}). Lanjut?', { id: o.uid }))) return;
     prof = normProf(o); saveProf(); location.reload();
   } catch (_) { frMsg('Kode cadangan tidak valid.', 'bkMsg'); }
 };
@@ -1802,22 +2065,22 @@ function renderPub() {
   const box = $('pubList'); if (!box) return;
   box.textContent = '';
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  $('pubCount').textContent = dirConn ? pubList.length + ' room' : '';
-  if (!dirConn) { box.append(mk('div', 'empty', typeof Peer === 'undefined' ? 'Pustaka PeerJS gagal dimuat.' : 'Mencari room publik…')); return; }
-  if (!pubList.length) { box.append(mk('div', 'empty', 'Belum ada room publik. Buat sendiri: menu ☰ → pilih mode → centang "Jadikan room publik".')); return; }
+  $('pubCount').textContent = dirConn ? tr('{n} room', { n: pubList.length }) : '';
+  if (!dirConn) { box.append(mk('div', 'empty', tr(typeof Peer === 'undefined' ? 'Pustaka PeerJS gagal dimuat.' : 'Mencari room publik…'))); return; }
+  if (!pubList.length) { box.append(mk('div', 'empty', tr('Belum ada room publik. Buat sendiri: menu ☰ → pilih mode → centang "Jadikan room publik".'))); return; }
   pubList.forEach(r => {
     const row = mk('div', 'frRow'), nm = mk('div', 'nm');
-    nm.append(mk('b', '', r.name), mk('small', '', (MODES[r.mode].name) + ' · ' + r.n + '/' + MAX_PLAYERS + ' pemain'));
-    const g = mk('button', 'btn', 'Join'); g.onclick = () => joinPublic(r);
+    nm.append(mk('b', '', r.name), mk('small', '', tr('{m} · {n}/{max} pemain', { m: tr(MODES[r.mode].name), n: r.n, max: MAX_PLAYERS })));
+    const g = mk('button', 'btn', tr('Join')); g.onclick = () => joinPublic(r);
     row.append(nm, g); box.append(row);
   });
 }
 function joinPublic(r) {
   if (typeof Peer === 'undefined') return frMsg('Pustaka PeerJS gagal dimuat. Cek internet.', 'pubMsg');
   let nm = prof.name;
-  if (!nm) { nm = cleanName(prompt('Nama kamu untuk bermain:') || ''); if (!nm) return; prof.name = nm; saveProf(); $('name').value = nm; $('frName').value = nm; }
+  if (!nm) { nm = cleanName(prompt(tr('Nama kamu untuk bermain:')) || ''); if (!nm) return; prof.name = nm; saveProf(); $('name').value = nm; $('frName').value = nm; }
   myName = nm; $('roomCode').value = r.code; joinErrTarget = 'pubMsg';
-  $('joinBtn').disabled = true; frMsg('Menghubungkan ke room ' + r.name + '…', 'pubMsg');
+  $('joinBtn').disabled = true; frMsg(tr('Menghubungkan ke room {name}…', { name: r.name }), 'pubMsg');
   joinRoom(myName, r.code);
 }
 $('pubLobby').onchange = () => { H.isPublic = $('pubLobby').checked; hPush(); pubSync(true); };
@@ -1826,6 +2089,7 @@ window.frReady = true;
 renderPub();
 startPresence();
 renderFriends();
+applyLang();
 </script>
 </body>
 </html>
